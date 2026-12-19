@@ -1,6 +1,6 @@
 import * as T from "three";
 const cube = new T.BoxGeometry().toNonIndexed();
-const size = 12;
+export const size = 12;
 function hash(x, z, s = 0) {
   let n =
     Math.imul(x, 1597334677) ^ Math.imul(z, 3812015801) ^ Math.imul(s, 121463);
@@ -335,5 +335,14 @@ export function maze(scene, atlas) {
       }
     return { dist, dx, dz };
   }
-  return { update, blocked, nearest };
+  // The same expanded collision boxes protect players from attacks through furniture.
+  function clearPath(x, z, toX, toZ) {
+    const steps = Math.ceil(Math.hypot(toX - x, toZ - z) / 0.08);
+    for (let i = 1; i < steps; i++) {
+      if (blocked(x + ((toX - x) * i) / steps, z + ((toZ - z) * i) / steps))
+        return false;
+    }
+    return true;
+  }
+  return { update, blocked, nearest, clearPath };
 }

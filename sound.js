@@ -35,6 +35,8 @@ export function ambience() {
     buzz = layer(2450, 0, true);
   const drive = layer(1480, 0, true),
     step = layer(98, 0, true);
+  const rasp = layer(360, 0, true),
+    growl = layer(78, 0, true);
   let tick = 0;
   function set(param, val) {
     param.setTargetAtTime(val, ctx.currentTime, 0.08);
@@ -44,7 +46,7 @@ export function ambience() {
     param.setValueAtTime(val, ctx.currentTime);
     param.exponentialRampToValueAtTime(0.00001, ctx.currentTime + decay);
   }
-  function update(world, p, yaw, t, foot) {
+  function update(world, p, yaw, t, foot, threat) {
     const rack = world.nearest(p, "fans"),
       light = world.nearest(p, "lights");
     const f = 1 / (1 + rack.dist * rack.dist * 0.28),
@@ -59,6 +61,12 @@ export function ambience() {
     set(lamp.pan, pan(light));
     set(lamp.gain, 0.027 * l);
     set(buzz.gain, 0.029 * l);
+    const breath = threat
+      ? (1 + 0.5 * Math.sin(4 * t)) / (1 + 0.45 * threat.dist)
+      : 0;
+    set(rasp.gain, 0.42 * breath);
+    set(growl.gain, 1.1 * breath);
+    if (threat) for (const voice of [growl, rasp]) set(voice.pan, pan(threat));
     if (t > tick) {
       pulse(drive.gain, 0.25 * f, 0.054);
       tick = t + (Math.random() < 0.7 ? 0.065 : Math.random() * 2);
@@ -68,6 +76,11 @@ export function ambience() {
   return {
     update,
     enable(on) {
+      if (!on) {
+        tick = 0;
+        set(rasp.gain, 0);
+        set(growl.gain, 0);
+      }
       ctx.resume().catch(() => {});
       set(master.gain, on ? 0.78 : 0);
     },

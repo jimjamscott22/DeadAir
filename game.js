@@ -1,3 +1,4 @@
+import { encounters } from "./creatures.js";
 import * as T from "three";
 import { maze } from "./maze";
 import { ambience } from "./sound";
@@ -13,6 +14,7 @@ const camera = new T.PerspectiveCamera(69, 1, 0.035, 60),
   p = camera.position;
 p.set(0, 1.58, 3.9);
 scene.background = new T.Color(0x081a1b);
+const creatures = encounters(scene);
 let renderer,
   world,
   audio,
@@ -55,6 +57,14 @@ function enter() {
     resize();
     world = maze(scene, $("atlas"));
     world.update(p, 0);
+  }
+  if (body.classList.contains("dead")) {
+    creatures.reset();
+    p.set(0, 1.58, 3.9);
+    t = yaw = pitch = walk = 0;
+    body.classList.remove("dead");
+    $("pause").textContent = "PAUSED";
+    $("rec").textContent = "REC";
   }
   playing = true;
   body.classList.remove("paused");
@@ -187,17 +197,26 @@ function advance(dt) {
     (reduced ? 0 : 0.023 * Math.sin(walk * 2) + 0.006 * Math.sin(t * 1.5));
   camera.rotation.set(pitch, yaw, 0, "YXZ");
   world.update(p, t);
+  const { dead, threat } = creatures.update(p, world, t, dt);
   audio?.update(
     world,
     p,
     yaw,
     t,
     Math.floor(old / Math.PI) !== Math.floor(walk / Math.PI),
+    threat,
   );
   $("time").textContent = [t / 3600, (t / 60) % 60, t % 60, (t % 1) * 30]
     .map((v) => String(Math.floor(v)).padStart(2, "0"))
     .join(":");
   renderer.render(scene, camera);
+  if (dead) {
+    pause();
+    body.classList.add("dead");
+    $("pause").textContent = "YOU DIED";
+    $("rec").textContent = "STOP";
+    $("start").querySelector("span").textContent = "RESTART";
+  }
 }
 function frame(ms) {
   if (playing) advance(Math.min(0.08, (ms - last) / 1000));

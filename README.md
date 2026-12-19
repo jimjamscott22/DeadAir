@@ -4,7 +4,7 @@
 
 The camera is recording. The fans are running. Every desk is empty.
 
-Dead Air is a first-person browser game set in an endless data center. Follow the hum of server racks through fluorescent aisles, abandoned offices, and dark corridors. There are no enemies, objectives, or finish line.
+Dead Air is a first-person browser game set in an endless data center. Follow the hum of server racks through fluorescent aisles, abandoned offices, and dark corridors. Some rooms hide undead technicians. If one touches you, the recording stops and the run ends.
 
 ![Dead Air title screen viewed through a VHS camcorder in a green-lit server aisle](docs/title.jpg)
 
@@ -25,6 +25,12 @@ Use a WebGL 2 browser and select **Enter**. Headphones help you locate server fa
 | Toggle fullscreen | Fullscreen icon on the menu, where supported |
 
 On a touchscreen, move with the left joystick, drag on the right to look, and tap the pause icon to stop. Reloading starts you at the original aisle. Progress lasts for the current session.
+
+## Survive the encounter
+
+The first few rooms are safe. Listen for a low rasp as you explore. Zombies approach when they have a clear path to you. Break their line of sight behind a rack or retreat through the doorway. You can outrun them.
+
+Contact ends the game immediately. Select **Restart** to return to the opening aisle with a fresh clock and encounter history.
 
 ## Run locally
 
@@ -59,10 +65,11 @@ The [manual workflow](.github/workflows/pages.yml) installs locked dependencies,
 
 - [maze.js](maze.js) builds a moving 3×3 neighborhood. Coordinates determine the room layout and exits, so backtracking recreates the same rooms. V1 uses four room types with variations.
 - [game.js](game.js) handles movement, camera controls, collisions, and VHS effects.
+- [creatures.js](creatures.js) builds and animates the zombies and handles room selection, pursuit, and lethal contact.
 - [sound.js](sound.js) uses Web Audio to synthesize ventilation, electrical hum, server fans, drive activity, footsteps, and fluorescent buzz. Distance and camera orientation affect the mix.
 - [menu.html](menu.html) contains the title screen, controls, and camcorder display.
 - [build.cjs](build.cjs) bundles the game with esbuild. Edit the source files and rebuild to change the output.
-- [test.js](test.js) checks 121 rooms for matching exits and verifies that the player can reach each open doorway from the room center.
+- [test.js](test.js) checks 121 rooms for matching exits and verifies that the player can reach each open doorway from the room center. It also checks the safe opening, pursuit, obstructions, lethal contact, and restart.
 
 ## Credits
 

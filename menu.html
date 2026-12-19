@@ -342,6 +342,29 @@
         animation: none !important;
       }
     }
+    .dead main {
+      background: radial-gradient(ellipse, #1e060688, #050202f5);
+    }
+    .dead #pause {
+      font:
+        clamp(60px, 11vmin, 140px)/1 Anton,
+        sans-serif;
+      letter-spacing: 0.02em;
+      padding: 0;
+      text-shadow:
+        3px 0 #a11b19,
+        -2px 0 #368487;
+    }
+    .dead #hint,
+    .dead #rec:before {
+      display: none;
+    }
+    .dead #start {
+      min-width: 8em;
+    }
+    .dead #rec {
+      color: #ff827a;
+    }
   </style>
   <canvas id="world"></canvas>
   <img hidden id="atlas" src="FILE(atlas.png)" alt="" />
