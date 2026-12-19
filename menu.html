@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <link rel="icon" href="data:," /><title>Dead Air — Data Center</title>
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url("FILE(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)");
+    }
+    @font-face {
+      font-family: Mono;
+      src: url("FILE(node_modules/@fontsource/space-mono/files/space-mono-latin-400-normal.woff2)");
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #020807;
+      color: white;
+      font:
+        clamp(15px, 1.85vw, 36px)/1.25 Mono,
+        monospace;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      --pad: 3vmin;
+      --size: min(14vw, 24vh);
+    }
+    canvas,
+    main,
+    aside,
+    #noise,
+    #tracking {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    main {
+      background: center/cover url("FILE(aisle.png)");
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 8vh;
+    }
+    h1 {
+      font:
+        var(--size)/1.13 Anton,
+        sans-serif;
+      letter-spacing: 0.005em;
+      margin: 0;
+      position: relative;
+      transform: scaleX(0.92);
+      text-shadow:
+        1px 0 #ec9acf,
+        -1px 0 #78fff3;
+    }
+    h1:after,
+    h1:before {
+      content: "DEAD AIR";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(
+        0 15%,
+        100% 15%,
+        100% 16%,
+        0 16%,
+        0 61%,
+        100% 61%,
+        100% 63%,
+        0 63%,
+        0 77%,
+        100% 77%,
+        100% 78%,
+        0 78%
+      );
+      transform: translateX(-0.04em);
+      text-shadow:
+        4px 0 #ff56b0,
+        -5px 0 cyan;
+      animation: tear 4s steps(1) infinite;
+    }
+    h1:after {
+      transform: translateX(0.067em);
+      clip-path: inset(32% 0 67%);
+      animation-delay: -1s;
+    }
+    @keyframes tear {
+      45%,
+      49% {
+        translate: 0.07em 3px;
+      }
+      47%,
+      51% {
+        translate: 0;
+      }
+    }
+    small {
+      font-size: calc(var(--size) * 0.15);
+      letter-spacing: 1em;
+      padding-left: 1em;
+      line-height: 1;
+      transform: translateY(-0.3em);
+    }
+    button {
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #start {
+      margin-top: 6.6vh;
+      border: 2px solid;
+      width: max(165px, calc(var(--size) * 1.36));
+      height: max(44px, calc(var(--size) * 0.28));
+      gap: 0.75em;
+      letter-spacing: 0.06em;
+      font-size: max(18px, calc(var(--size) * 0.15));
+      background: #07191940;
+    }
+    #start:hover,
+    #start:focus-visible {
+      background: white;
+      color: #062623;
+    }
+    svg {
+      width: 1.38em;
+      height: 1.38em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.45;
+      stroke-linejoin: round;
+    }
+    #start svg {
+      width: 0.77em;
+      fill: currentColor;
+    }
+    aside {
+      pointer-events: none;
+      text-shadow: 0 1px 4px black;
+    }
+    i {
+      position: absolute;
+      width: 5.3vmin;
+      height: 5vmin;
+      border: solid white;
+      border-width: 3px 0 0 3px;
+      left: var(--pad);
+      top: var(--pad);
+    }
+    i:nth-child(even) {
+      left: auto;
+      right: var(--pad);
+      scale: -1 1;
+    }
+    i:nth-child(n + 3) {
+      top: auto;
+      bottom: var(--pad);
+      rotate: x 180deg;
+    }
+    #rec,
+    #battery,
+    footer,
+    nav {
+      position: absolute;
+      top: 5.7vmin;
+      left: 6.6vmin;
+    }
+    #rec:before {
+      display: inline-block;
+      content: "";
+      background: #ff1010;
+      width: 0.74em;
+      height: 0.74em;
+      border-radius: 50%;
+      margin-right: 0.42em;
+      animation: blink 2s steps(1) infinite;
+    }
+    @keyframes blink {
+      80% {
+        opacity: 0.4;
+      }
+    }
+    #battery,
+    nav {
+      left: auto;
+      right: 6.6vmin;
+    }
+    #battery {
+      width: 2.5em;
+    }
+    footer,
+    nav {
+      top: auto;
+      bottom: 5vmin;
+    }
+    nav {
+      display: flex;
+      gap: 1em;
+      pointer-events: auto;
+      bottom: 5.7vmin;
+    }
+    nav button {
+      width: max(44px, 1.8em);
+      height: max(44px, 1.8em);
+    }
+    nav button:hover {
+      color: #77ffd4;
+    }
+    #noise,
+    #tracking {
+      pointer-events: none;
+    }
+    #world {
+      mask-image: radial-gradient(ellipse, #000 50%, #000a 100%);
+    }
+    #noise {
+      background: repeating-linear-gradient(transparent 0 2px, #0002 2px 3px);
+      opacity: 0.68;
+    }
+    #tracking {
+      height: 2px;
+      box-shadow: 0 1px 4px #fff3;
+      animation: roll 13s linear infinite;
+    }
+    @keyframes roll {
+      from {
+        top: 0;
+      }
+      to {
+        top: 100%;
+      }
+    }
+    .play main,
+    .play nav,
+    #pause,
+    #hint,
+    #stick,
+    .muted #waves,
+    body:not(.muted) #cross {
+      display: none;
+    }
+    .play aside {
+      opacity: 0.78;
+    }
+    .paused main {
+      background: #020b0bbd;
+      padding: 0;
+    }
+    .paused h1,
+    .paused small {
+      display: none;
+    }
+    .paused #pause,
+    .paused #hint,
+    .intro #hint {
+      display: block;
+    }
+    #pause {
+      letter-spacing: 0.4em;
+      padding-left: 0.4em;
+    }
+    #hint {
+      position: absolute;
+      bottom: 21%;
+      text-align: center;
+      width: 100%;
+      font-size: clamp(12px, 1.2vw, 21px);
+      text-shadow: 0 1px 5px black;
+      pointer-events: none;
+    }
+    #stick {
+      position: absolute;
+      border: 1px solid #fff7;
+      width: 100px;
+      height: 100px;
+      border-radius: 100%;
+      left: 9%;
+      bottom: 19%;
+      align-items: center;
+      justify-content: center;
+      background: #0003;
+      pointer-events: none;
+    }
+    #stick b {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff6;
+    }
+    #stop {
+      display: none;
+      position: absolute;
+      right: 6vmin;
+      bottom: 6vmin;
+    }
+    @media (pointer: coarse) {
+      .play #hint {
+        bottom: 12%;
+      }
+      .play #stick {
+        display: flex;
+      }
+      .play #stop {
+        display: block;
+        font-size: 24px;
+      }
+    }
+    @media (max-aspect-ratio: 1/1) {
+      body {
+        --size: 26vw;
+      }
+      main {
+        padding-top: 6vh;
+      }
+      nav {
+        gap: 0;
+        bottom: 4vmin;
+      }
+      nav button {
+        font-size: 19px;
+      }
+      #hint {
+        padding: 0 10%;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      :before,
+      :after {
+        animation: none !important;
+      }
+    }
+  </style>
+  <canvas id="world"></canvas>
+  <img hidden id="atlas" src="FILE(atlas.png)" alt="" />
+  <main>
+    <h1>DEAD AIR</h1>
+    <small>DATA CENTER</small>
+    <div id="pause">PAUSED</div>
+    <button id="start">
+      <svg viewBox="0 0 20 20"><path d="M2 1L19 10 2 19Z" /></svg
+      ><span>ENTER</span>
+    </button>
+  </main>
+  <aside>
+    <i></i><i></i><i></i><i></i>
+    <div id="rec">REC</div>
+    <svg id="battery" viewBox="0 0 50 25">
+      <path d="M2 3H45V22H2Z M45 9H49V16H45" />
+      <path stroke-width="10" d="M11 6V19M23 6V19M35 6V19" />
+    </svg>
+    <footer>OCT 17 1998<br /><span id="time">00:00:00:00</span></footer>
+    <nav>
+      <button id="sound" aria-label="Mute sound">
+        <svg viewBox="0 0 28 26">
+          <path d="M1 9H7L14 2V24L7 17H1Z" />
+          <path
+            id="waves"
+            d="M17 9Q21 13 17 17M20 6Q27 13 20 20M23 3Q32 13 23 23"
+          />
+          <path id="cross" d="M18 9L26 17M18 17L26 9" />
+        </svg>
+      </button>
+      <button id="full" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 9V2H9M15 2H22V9M22 15V22H15M9 22H2V15" />
+        </svg>
+      </button>
+    </nav>
+  </aside>
+  <div id="hint"></div>
+  <div id="stick"><b></b></div>
+  <button id="stop" aria-label="Pause">
+    <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4V20M16 4V20" /></svg>
+  </button>
+  <canvas id="noise" width="740" height="420"></canvas>
+  <div id="tracking"></div>
+  <script>
+    /*game*/
+  </script>
+</html>

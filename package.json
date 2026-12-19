@@ -1,0 +1,29 @@
+{
+  "name": "dead-air",
+  "version": "1.0.0",
+  "description": "Explore an endless, procedurally generated data center through a VHS camcorder in this first-person browser game built with Three.js and Web Audio.",
+  "scripts": {
+    "test": "node test.js",
+    "build": "node build.cjs"
+  },
+  "keywords": [
+    "threejs",
+    "procedural-generation",
+    "webgl",
+    "web-audio",
+    "liminal-spaces"
+  ],
+  "type": "module",
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
